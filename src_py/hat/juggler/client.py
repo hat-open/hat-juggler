@@ -3,8 +3,10 @@
 import asyncio
 import itertools
 import logging
-import typing
 import ssl
+import typing
+import urllib.parse
+
 
 import aiohttp
 
@@ -78,7 +80,8 @@ async def connect(address: str,
                                   send_queue_size=send_queue_size,
                                   max_segment_size=max_segment_size,
                                   ping_delay=ping_delay,
-                                  ping_timeout=ping_timeout)
+                                  ping_timeout=ping_timeout,
+                                  remote=_get_remote(address, ws))
 
     client.async_group.spawn(aio.call_on_cancel, client._on_close)
     client.async_group.spawn(aio.call_on_done,
@@ -169,3 +172,11 @@ class Client(aio.Resource):
 
         else:
             raise Exception("invalid message type")
+
+
+def _get_remote(address, ws):
+    peer = ws.get_extra_info("peername")
+    if isinstance(peer, tuple):
+        return peer[0]
+
+    return urllib.parse.urlparse(address).hostname

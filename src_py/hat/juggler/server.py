@@ -233,7 +233,8 @@ class Server(aio.Resource):
                                     send_queue_size=self._send_queue_size,
                                     max_segment_size=self._max_segment_size,
                                     ping_delay=self._ping_delay,
-                                    ping_timeout=self._ping_timeout)
+                                    ping_timeout=self._ping_timeout,
+                                    remote=conn._remote)
 
         conn.async_group.spawn(aio.call_on_cancel, conn._transport.async_close)
         conn.async_group.spawn(aio.call_on_done,

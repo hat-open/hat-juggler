@@ -33,12 +33,14 @@ class Transport(aio.Resource):
                  send_queue_size: int,
                  max_segment_size: int,
                  ping_delay: float,
-                 ping_timeout: float):
+                 ping_timeout: float,
+                 remote: str):
         self._ws = ws
         self._msg_cb = msg_cb
         self._max_segment_size = max_segment_size
         self._ping_delay = ping_delay
         self._ping_timeout = ping_timeout
+        self._remote = remote
         self._async_group = aio.Group()
         self._send_queue = aio.Queue(send_queue_size)
         self._receive_event = asyncio.Event()
@@ -154,7 +156,7 @@ class Transport(aio.Resource):
             pass
 
         except asyncio.TimeoutError:
-            mlog.error("ping timeout")
+            mlog.error("ping timeout on remote %s", self._remote)
 
         except Exception as e:
             mlog.error("ping loop error: %s", e, exc_info=e)

@@ -15,7 +15,7 @@ host = '127.0.0.1'
 
 @pytest.fixture
 def port():
-    return util.get_unused_udp_port()
+    return util.get_unused_tcp_port()
 
 
 @pytest.fixture
